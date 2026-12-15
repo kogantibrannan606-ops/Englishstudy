@@ -1,0 +1,10 @@
+{
+  "name": "Remix Enjoy — 一次一句，把外语练出来",
+  "description": "基于 everyone-can-use-english 重构升级的新一代 Enjoy Web 语言学习工作室：听、跟读、听写、音素级 AI 发音评估、创作 Craft、精选课程精读与生词间隔重复复习。",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

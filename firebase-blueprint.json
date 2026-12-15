@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, daily practice stats, and learning preferences synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "goalMinutes": {
+          "type": "number"
+        },
+        "practicedMinutes": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "totalRecordings": {
+          "type": "number"
+        },
+        "totalHours": {
+          "type": "number"
+        },
+        "reviewedWordsToday": {
+          "type": "number"
+        },
+        "preferredVoice": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "defaultPlaybackRate": {
+          "type": "number"
+        },
+        "lookupLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "uiLocale": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "showIpaByDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoUrl",
+        "goalMinutes",
+        "practicedMinutes",
+        "streakDays",
+        "totalRecordings",
+        "totalHours",
+        "reviewedWordsToday",
+        "preferredVoice",
+        "defaultPlaybackRate",
+        "lookupLanguage",
+        "uiLocale",
+        "showIpaByDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VocabularyItem": {
+      "title": "VocabularyItem",
+      "description": "A spaced-repetition vocabulary card with contextual sentence and SM-2 schedule.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ipa": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "meaningZh": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "meaningEn": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "contextSentence": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "contextTranslation": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "sourceTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sourceMediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceSegmentIndex": {
+          "type": "number"
+        },
+        "collocations": {
+          "type": "array"
+        },
+        "contextsCount": {
+          "type": "number"
+        },
+        "repetitions": {
+          "type": "number"
+        },
+        "intervalDays": {
+          "type": "number"
+        },
+        "easeFactor": {
+          "type": "number"
+        },
+        "nextReviewAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastReviewedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "word",
+        "ipa",
+        "partOfSpeech",
+        "meaningZh",
+        "meaningEn",
+        "contextSentence",
+        "contextTranslation",
+        "sourceTitle",
+        "sourceMediaId",
+        "sourceSegmentIndex",
+        "collocations",
+        "contextsCount",
+        "repetitions",
+        "intervalDays",
+        "easeFactor",
+        "nextReviewAt",
+        "lastReviewedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CraftEntry": {
+      "title": "CraftEntry",
+      "description": "A user's Craft idiomatic expression rewrite entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "selectedStyle": {
+          "type": "string",
+          "enum": ["natural", "casual", "formal"],
+          "maxLength": 16
+        },
+        "naturalEnglish": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "casualEnglish": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "formalEnglish": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sourceText",
+        "selectedStyle",
+        "naturalEnglish",
+        "casualEnglish",
+        "formalEnglish",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaProgress": {
+      "title": "MediaProgress",
+      "description": "Cross-device practice progress and best pronunciation score for a media item.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sourceLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["audio", "video", "craft", "course"],
+          "maxLength": 16
+        },
+        "lastSegmentIndex": {
+          "type": "number"
+        },
+        "lastMode": {
+          "type": "string",
+          "enum": ["listen", "shadowing", "dictation"],
+          "maxLength": 16
+        },
+        "bestScore": {
+          "type": "number"
+        },
+        "assessedCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceLabel",
+        "kind",
+        "lastSegmentIndex",
+        "lastMode",
+        "bestScore",
+        "assessedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile, daily practice statistics, and preferences owned exclusively by userId."
+    },
+    "/users/{userId}/vocabulary/{cardId}": {
+      "schema": {
+        "$ref": "#/entities/VocabularyItem"
+      },
+      "description": "User's spaced-repetition vocabulary cards synchronized across devices."
+    },
+    "/users/{userId}/crafts/{craftId}": {
+      "schema": {
+        "$ref": "#/entities/CraftEntry"
+      },
+      "description": "User's Craft native-rewrite entries synchronized across devices."
+    },
+    "/users/{userId}/mediaProgress/{mediaId}": {
+      "schema": {
+        "$ref": "#/entities/MediaProgress"
+      },
+      "description": "User's per-media progress and pronunciation high scores synchronized across devices."
+    }
+  }
+}

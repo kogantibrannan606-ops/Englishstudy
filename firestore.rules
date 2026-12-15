@@ -1,0 +1,376 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidNumber(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidCollocations(listVal) {
+      return listVal is list
+        && listVal.size() <= 10
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= 120));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'photoUrl',
+        'goalMinutes',
+        'practicedMinutes',
+        'streakDays',
+        'totalRecordings',
+        'totalHours',
+        'reviewedWordsToday',
+        'preferredVoice',
+        'defaultPlaybackRate',
+        'lookupLanguage',
+        'uiLocale',
+        'showIpaByDefault',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'photoUrl',
+        'goalMinutes',
+        'practicedMinutes',
+        'streakDays',
+        'totalRecordings',
+        'totalHours',
+        'reviewedWordsToday',
+        'preferredVoice',
+        'defaultPlaybackRate',
+        'lookupLanguage',
+        'uiLocale',
+        'showIpaByDefault',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && isValidString(data.displayName, 0, 100)
+      && isValidString(data.photoUrl, 0, 500)
+      && isValidNumber(data.goalMinutes, 1, 600)
+      && isValidNumber(data.practicedMinutes, 0, 10000)
+      && isValidNumber(data.streakDays, 0, 10000)
+      && isValidNumber(data.totalRecordings, 0, 100000)
+      && isValidNumber(data.totalHours, 0, 100000)
+      && isValidNumber(data.reviewedWordsToday, 0, 10000)
+      && isValidString(data.preferredVoice, 1, 32)
+      && isValidNumber(data.defaultPlaybackRate, 0.5, 2.0)
+      && isValidString(data.lookupLanguage, 1, 16)
+      && isValidString(data.uiLocale, 1, 16)
+      && data.showIpaByDefault is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidVocabularyItem(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'word',
+        'ipa',
+        'partOfSpeech',
+        'meaningZh',
+        'meaningEn',
+        'contextSentence',
+        'contextTranslation',
+        'sourceTitle',
+        'sourceMediaId',
+        'sourceSegmentIndex',
+        'collocations',
+        'contextsCount',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'lastReviewedAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'word',
+        'ipa',
+        'partOfSpeech',
+        'meaningZh',
+        'meaningEn',
+        'contextSentence',
+        'contextTranslation',
+        'sourceTitle',
+        'sourceMediaId',
+        'sourceSegmentIndex',
+        'collocations',
+        'contextsCount',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'lastReviewedAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidString(data.word, 1, 120)
+      && isValidString(data.ipa, 0, 120)
+      && isValidString(data.partOfSpeech, 0, 40)
+      && isValidString(data.meaningZh, 0, 400)
+      && isValidString(data.meaningEn, 0, 400)
+      && isValidString(data.contextSentence, 0, 600)
+      && isValidString(data.contextTranslation, 0, 600)
+      && isValidString(data.sourceTitle, 0, 160)
+      && isValidString(data.sourceMediaId, 0, 128)
+      && isValidNumber(data.sourceSegmentIndex, 0, 10000)
+      && isValidCollocations(data.collocations)
+      && isValidNumber(data.contextsCount, 0, 50)
+      && isValidNumber(data.repetitions, 0, 1000)
+      && isValidNumber(data.intervalDays, 0, 3650)
+      && isValidNumber(data.easeFactor, 1.3, 5.0)
+      && isValidString(data.nextReviewAt, 0, 64)
+      && isValidString(data.lastReviewedAt, 0, 64)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCraftEntry(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'sourceText',
+        'selectedStyle',
+        'naturalEnglish',
+        'casualEnglish',
+        'formalEnglish',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'sourceText',
+        'selectedStyle',
+        'naturalEnglish',
+        'casualEnglish',
+        'formalEnglish',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidString(data.sourceText, 1, 1000)
+      && data.selectedStyle in ['natural', 'casual', 'formal']
+      && isValidString(data.naturalEnglish, 0, 1500)
+      && isValidString(data.casualEnglish, 0, 1500)
+      && isValidString(data.formalEnglish, 0, 1500)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaProgress(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'title',
+        'sourceLabel',
+        'kind',
+        'lastSegmentIndex',
+        'lastMode',
+        'bestScore',
+        'assessedCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'title',
+        'sourceLabel',
+        'kind',
+        'lastSegmentIndex',
+        'lastMode',
+        'bestScore',
+        'assessedCount',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidString(data.title, 1, 200)
+      && isValidString(data.sourceLabel, 0, 64)
+      && data.kind in ['audio', 'video', 'craft', 'course']
+      && isValidNumber(data.lastSegmentIndex, 0, 10000)
+      && data.lastMode in ['listen', 'shadowing', 'dictation']
+      && isValidNumber(data.bestScore, 0, 100)
+      && isValidNumber(data.assessedCount, 0, 10000)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // 1. User Profile, Stats & Preferences (strict PII isolation)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoUrl', 'goalMinutes', 'preferredVoice',
+            'defaultPlaybackRate', 'lookupLanguage', 'uiLocale',
+            'showIpaByDefault', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'practicedMinutes', 'streakDays', 'totalRecordings',
+            'totalHours', 'reviewedWordsToday', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoUrl', 'goalMinutes', 'practicedMinutes',
+            'streakDays', 'totalRecordings', 'totalHours', 'reviewedWordsToday',
+            'preferredVoice', 'defaultPlaybackRate', 'lookupLanguage',
+            'uiLocale', 'showIpaByDefault', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      // 2. Vocabulary Subcollection
+      match /vocabulary/{cardId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(cardId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isSignedIn() && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isOwner(userId)
+          && isValidVocabularyItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isOwner(userId)
+          && isValidVocabularyItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'repetitions', 'intervalDays', 'easeFactor', 'nextReviewAt', 'lastReviewedAt', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'word', 'ipa', 'partOfSpeech', 'meaningZh', 'meaningEn',
+              'contextSentence', 'contextTranslation', 'sourceTitle',
+              'sourceMediaId', 'sourceSegmentIndex', 'collocations',
+              'contextsCount', 'updatedAt'
+            ])
+          )
+          && parentUserExists(userId);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(cardId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      // 3. Craft Entries Subcollection
+      match /crafts/{craftId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(craftId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isSignedIn() && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(craftId)
+          && isOwner(userId)
+          && isValidCraftEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(craftId)
+          && isOwner(userId)
+          && isValidCraftEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'selectedStyle', 'naturalEnglish', 'casualEnglish', 'formalEnglish', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(craftId) && isOwner(userId) && parentUserExists(userId);
+      }
+
+      // 4. Media Practice Progress Subcollection
+      match /mediaProgress/{mediaId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(mediaId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isSignedIn() && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(mediaId)
+          && isOwner(userId)
+          && isValidMediaProgress(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(mediaId)
+          && isOwner(userId)
+          && isValidMediaProgress(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'lastSegmentIndex', 'lastMode', 'bestScore', 'assessedCount', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(mediaId) && isOwner(userId) && parentUserExists(userId);
+      }
+    }
+  }
+}
